@@ -116,7 +116,7 @@ def load_attribute(fname):
     return(data)
 
 
-def draw_spell(level,rang,area,dtype,school,title = None,
+def draw_spell(level,rang,area,dtype,school,condition,title = None,
                savename = "output.png",legend = False,
                 base_fn = bases.polygon,base_kwargs = [],
                 shape_fn = line_shapes.straight,shape_kwargs = [],
@@ -128,17 +128,20 @@ def draw_spell(level,rang,area,dtype,school,title = None,
     area_types = load_attribute("Attributes/area_types.txt")
     dtypes = load_attribute("Attributes/damage_types.txt")
     schools = load_attribute("Attributes/school.txt")
+    conditions = load_attribute("Attributes/conditions.txt")
     i_range = ranges.index(rang)
     i_levels = levels.index(str(level))
     i_area = area_types.index(area)
     i_dtype = dtypes.index(dtype)
     i_school = schools.index(school)
-    attributes = [i_levels,i_school,i_dtype,i_area,i_range]
+    i_condition = conditions.index(condition)
+    attributes = [i_levels,i_school,i_dtype,i_area,i_range,i_condition]
     labels = [f"level: {level}",
               f"school: {school}",
               f"damage type: {dtype}",
               f"range: {rang}",
-              f"area_type: {area}"]
+              f"area_type: {area}",
+              f"condition: {condition}"]
     N = 2*len(attributes)+1
     
     if len(colors) == 0 and breakdown == True:
@@ -166,7 +169,7 @@ def draw_spell(level,rang,area,dtype,school,title = None,
     else:
         plt.show()
 
-def draw_spell_2(level,rang,area,dtype,school,duration,concentration,ritual,title = None,
+def draw_spell_2(level,rang,area,dtype,school,condition,duration,concentration,ritual,title = None,
                savename = "output.png",legend = False,
                 base_fn = bases.polygon,base_kwargs = [],
                 shape_fn = line_shapes.straight,shape_kwargs = [],
@@ -180,19 +183,22 @@ def draw_spell_2(level,rang,area,dtype,school,duration,concentration,ritual,titl
     dtypes = load_attribute(base_dir +"Attributes/damage_types.txt")
     schools = load_attribute(base_dir +"Attributes/school.txt")
     durations = load_attribute(base_dir +"Attributes/duration.txt")
+    conditions = load_attribute(base_dir + "Attributes/conditions.txt")
     i_range = ranges.index(rang)
     i_levels = levels.index(str(level))
     i_area = area_types.index(area)
     i_dtype = dtypes.index(dtype)
     i_school = schools.index(school)
     i_duration = durations.index(duration)
-    attributes = [i_levels,i_school,i_dtype,i_area,i_range,i_duration]
+    i_condition = conditions.index(condition)
+    attributes = [i_levels,i_school,i_dtype,i_area,i_range,i_duration,i_condition]
     labels = [f"level: {level}",
               f"school: {school}",
               f"damage type: {dtype}",
               f"range: {rang}",
               f"area_type: {area}",
-              f'duration: {duration}']
+              f"duration: {duration}",
+              f"condition: {condition}"]
     N = 2*len(attributes)+1
     
     if len(colors) == 0 and breakdown == True:
@@ -230,6 +236,7 @@ def draw_spell_2(level,rang,area,dtype,school,duration,concentration,ritual,titl
 def draw_attribute(level = None,rang = None, area = None,
                    savename = "output.png",legend = False,
                     dtype = None, school = None,duration = None,
+                    condition = None,
                     base_fn = bases.polygon,base_kwargs = [],
                 shape_fn = line_shapes.straight,shape_kwargs = [],
                 colors = [],legend_loc = "upper left",breakdown = False,
@@ -240,8 +247,9 @@ def draw_attribute(level = None,rang = None, area = None,
     dtypes = load_attribute("Attributes/damage_types.txt")
     schools = load_attribute("Attributes/school.txt")
     durations = load_attribute("Attributes/duration.txt")
+    conditions = load_attribute("Attributes/conditions.txt")
 
-    i_range,i_levels,i_school,i_dtype,i_area,i_duration = 0,0,0,0,0,0
+    i_range,i_levels,i_school,i_dtype,i_area,i_duration,i_condition = 0,0,0,0,0,0,0
     if rang is not None:
         i_range = ranges.index(rang)
 
@@ -259,13 +267,18 @@ def draw_attribute(level = None,rang = None, area = None,
 
     elif duration is not None:
         i_duration = durations.index(duration)
-    attributes = [i_levels,i_school,i_dtype,i_area,i_range,i_duration]
+
+    elif condition is not None:
+        i_condition = conditions.index(condition)
+
+    attributes = [i_levels,i_school,i_dtype,i_area,i_range,i_duration,i_condition]
     labels = [f"level: {level}",
             f"school: {school}",
             f"damage type: {dtype}",
             f"range: {rang}",
             f"area_type: {area}",
-            f"duration: {duration}"]
+            f"duration: {duration}",
+            f"condition: {condition}"]
     
     N = 2*len(attributes)+1
     
@@ -305,6 +318,7 @@ if __name__ == "__main__":
     parser.add_argument("-area",help = "necessary input: area type of the spell")
     parser.add_argument("-dtype",help = "necessary input: dtype of the spell")
     parser.add_argument("-school",help = "necessary input: school of the spell")
+    parser.add_argument("-condition",help = "necessary input: condition forced by the spell")
     parser.add_argument("--title",help = "title in plot")
     parser.add_argument("--savename",help = "savename of file")
     parser.add_argument("--legend",help = "bool to print legend or not (0 = False,1 = True)")
@@ -328,6 +342,9 @@ if __name__ == "__main__":
         if args.school:
             print("--------School--------")
             print("\n".join(load_attribute("Attributes/school.txt")))
+        if args.condition:
+            print("--------Conditions--------")
+            print("\n".join(load_attribute("Attributes/conditions.txt")))
     else:
         if args.legend:
             if args.legend == 1:
@@ -375,7 +392,12 @@ if __name__ == "__main__":
         else:
             school = args.school
 
-        draw_spell(level,rang,area,dtype,school,title = title,legend = legend,
+        if not args.condition:
+            condition = "burning"
+        else:
+            condition = args.condition            
+
+        draw_spell(level,rang,area,dtype,school,condition,title = title,legend = legend,
                 base_fn = bases.polygon,shape_fn = line_shapes.straight,
                 breakdown = breakdown,savename = savename)
         plt.clf()
